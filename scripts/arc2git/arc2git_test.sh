@@ -223,6 +223,33 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+echo "=== diff three-dot range tests ==="
+
+> "$MOCK_LOG"
+"$ARC2GIT" diff --stat trunk...HEAD >/dev/null 2>&1
+if grep -q "diff --stat trunk HEAD" "$MOCK_LOG"; then
+    pass "diff --stat trunk...HEAD translates to arc diff --stat trunk HEAD"
+else
+    fail "diff --stat trunk...HEAD: logged '$(cat "$MOCK_LOG")'"
+fi
+
+> "$MOCK_LOG"
+"$ARC2GIT" diff trunk...HEAD >/dev/null 2>&1
+if grep -q "diff trunk HEAD" "$MOCK_LOG"; then
+    pass "diff trunk...HEAD translates to arc diff trunk HEAD"
+else
+    fail "diff trunk...HEAD: logged '$(cat "$MOCK_LOG")'"
+fi
+
+> "$MOCK_LOG"
+"$ARC2GIT" diff >/dev/null 2>&1
+if grep -q "^diff$" "$MOCK_LOG"; then
+    pass "diff without range passes through"
+else
+    fail "diff without range: logged '$(cat "$MOCK_LOG")'"
+fi
+
+# ---------------------------------------------------------------------------
 echo "=== log tests ==="
 
 > "$MOCK_LOG"

@@ -50,7 +50,7 @@ rev-parse)
 symbolic-ref)
     if [[ "${1:-}" == "--short" && "${2:-}" == "HEAD" ]]; then
         # arc info --json returns current branch; parse with lightweight tools
-        branch=$(arc info --json 2>/dev/null | grep -o '"branch":"[^"]*"' | head -1 | cut -d'"' -f4)
+        branch=$(arc info --json 2>/dev/null | grep -oE '"branch"\s*:\s*"[^"]*"' | head -1 | cut -d'"' -f4)
         if [[ -n "$branch" ]]; then
             echo "$branch"
         else
@@ -197,6 +197,16 @@ diff)
         for f in "${!all_files[@]}"; do
             printf '%s\t%s\t%s\n' "${added[$f]:-0}" "${removed[$f]:-0}" "$f"
         done
+    elif [[ -n "$base" ]]; then
+        # plain diff with base...HEAD range — translate to arc syntax
+        # collect non-range args (e.g. --stat)
+        diff_args=()
+        for arg in "$@"; do
+            if [[ "$arg" != *"..."* ]]; then
+                diff_args+=("$arg")
+            fi
+        done
+        arc diff "${diff_args[@]}" "$base" HEAD
     else
         # plain diff, pass through all original args
         arc diff "$@"

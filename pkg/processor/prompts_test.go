@@ -1169,6 +1169,31 @@ func TestRunner_getVcsCommand(t *testing.T) {
 	}
 }
 
+func TestRunner_getUpstreamRef(t *testing.T) {
+	tests := []struct {
+		name          string
+		vcsCommand    string
+		defaultBranch string
+		want          string
+	}{
+		{"git with local branch", "git", "main", "origin/main"},
+		{"git already has origin prefix", "git", "origin/main", "origin/main"},
+		{"git empty config defaults to git", "", "master", "origin/master"},
+		{"arc returns bare branch", "/path/to/arc2git.sh", "trunk", "trunk"},
+		{"hg returns bare branch", "hg2git.sh", "default", "default"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := &Runner{cfg: Config{
+				DefaultBranch: tt.defaultBranch,
+				AppConfig:     &config.Config{VcsCommand: tt.vcsCommand},
+			}}
+			assert.Equal(t, tt.want, r.getUpstreamRef())
+		})
+	}
+}
+
 func TestRunner_replaceBaseVariables_VCS(t *testing.T) {
 	t.Run("replaces VCS with arc for arc2git command", func(t *testing.T) {
 		r := &Runner{cfg: Config{
@@ -1192,6 +1217,24 @@ func TestRunner_replaceBaseVariables_VCS(t *testing.T) {
 		r := &Runner{cfg: Config{DefaultBranch: "main"}}
 		result := r.replaceBaseVariables("{{VCS}} status")
 		assert.Equal(t, "git status", result)
+	})
+
+	t.Run("replaces UPSTREAM_REF with origin prefix for git", func(t *testing.T) {
+		r := &Runner{cfg: Config{
+			DefaultBranch: "main",
+			AppConfig:     &config.Config{},
+		}}
+		result := r.replaceBaseVariables("rebase {{UPSTREAM_REF}}")
+		assert.Equal(t, "rebase origin/main", result)
+	})
+
+	t.Run("replaces UPSTREAM_REF without origin for arc", func(t *testing.T) {
+		r := &Runner{cfg: Config{
+			DefaultBranch: "trunk",
+			AppConfig:     &config.Config{VcsCommand: "arc2git.sh"},
+		}}
+		result := r.replaceBaseVariables("rebase {{UPSTREAM_REF}}")
+		assert.Equal(t, "rebase trunk", result)
 	})
 }
 

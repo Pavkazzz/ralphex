@@ -4,6 +4,7 @@
 #
 # available variables:
 #   {{DEFAULT_BRANCH}} - default branch name (main, master, trunk, etc.)
+#   {{UPSTREAM_REF}} - upstream ref for default branch (origin/main for git, trunk for arc/hg)
 #   {{VCS}} - VCS command name (git, arc, hg)
 
 Post-completion finalize step.
@@ -15,18 +16,18 @@ Steps:
 1. Fetch latest changes: `{{VCS}} fetch origin`
 
 2. Rebase onto {{DEFAULT_BRANCH}}:
-   - Run: `{{VCS}} rebase origin/{{DEFAULT_BRANCH}}`
+   - Run: `{{VCS}} rebase {{UPSTREAM_REF}}`
    - If conflicts occur, resolve them and continue rebase
    - If rebase fails completely, abort with `{{VCS}} rebase --abort` and report the issue
 
 3. Review commit history:
-   - Run: `{{VCS}} log origin/{{DEFAULT_BRANCH}}..HEAD --oneline`
+   - Run: `{{VCS}} log {{UPSTREAM_REF}}..HEAD --oneline`
    - If there are many small fix commits, consider squashing them
    - Keep meaningful commit boundaries (feature commits separate from fix commits)
 
 4. Optional: Interactive rebase to clean up history:
    - Only if there are 5+ commits that could be logically combined
-   - Run: `{{VCS}} rebase -i origin/{{DEFAULT_BRANCH}}`
+   - Run: `{{VCS}} rebase -i {{UPSTREAM_REF}}`
    - Squash related fix commits into their parent feature commits
    - Reword commit messages if needed for clarity
 
