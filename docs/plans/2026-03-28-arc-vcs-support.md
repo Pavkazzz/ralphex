@@ -804,7 +804,7 @@ git commit -m "feat: add arc2git.sh translation script for Yandex Arc support"
 **Files:**
 - Create: `scripts/arc2git/arc2git_test.sh`
 
-- [ ] **Step 1: Create test script**
+- [x] **Step 1: Create test script**
 
 Create `scripts/arc2git/arc2git_test.sh`:
 
@@ -1061,7 +1061,7 @@ if [[ $failed -gt 0 ]]; then
 fi
 ```
 
-- [ ] **Step 2: Make executable and run**
+- [x] **Step 2: Make executable and run**
 
 ```bash
 chmod +x scripts/arc2git/arc2git_test.sh
@@ -1070,11 +1070,11 @@ bash scripts/arc2git/arc2git_test.sh
 
 Expected: all PASS
 
-- [ ] **Step 3: Fix any failing tests**
+- [x] **Step 3: Fix any failing tests**
 
 If any tests fail due to output format differences, adjust either the script or test expectations.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add scripts/arc2git/arc2git_test.sh
