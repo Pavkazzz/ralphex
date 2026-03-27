@@ -12,21 +12,21 @@ Rebase your commits onto the latest {{DEFAULT_BRANCH}} and organize them for mer
 
 Steps:
 
-1. Fetch latest changes: `{{VCS}} pull {{DEFAULT_BRANCH}}`
+1. Fetch latest changes: `{{VCS}} fetch origin`
 
 2. Rebase onto {{DEFAULT_BRANCH}}:
-   - Run: `{{VCS}} rebase {{DEFAULT_BRANCH}}`
+   - Run: `{{VCS}} rebase origin/{{DEFAULT_BRANCH}}`
    - If conflicts occur, resolve them and continue rebase
    - If rebase fails completely, abort with `{{VCS}} rebase --abort` and report the issue
 
 3. Review commit history:
-   - Run: `{{VCS}} log {{DEFAULT_BRANCH}}..HEAD --oneline`
+   - Run: `{{VCS}} log origin/{{DEFAULT_BRANCH}}..HEAD --oneline`
    - If there are many small fix commits, consider squashing them
    - Keep meaningful commit boundaries (feature commits separate from fix commits)
 
 4. Optional: Interactive rebase to clean up history:
    - Only if there are 5+ commits that could be logically combined
-   - Run: `{{VCS}} rebase -i {{DEFAULT_BRANCH}}`
+   - Run: `{{VCS}} rebase -i origin/{{DEFAULT_BRANCH}}`
    - Squash related fix commits into their parent feature commits
    - Reword commit messages if needed for clarity
 
