@@ -19,7 +19,7 @@
 - Modify: `pkg/git/external.go` (add method to externalBackend)
 - Modify: `pkg/git/external_test.go` (add tests)
 
-- [ ] **Step 1: Write the failing test for ignoreFile detection**
+- [x] **Step 1: Write the failing test for ignoreFile detection**
 
 Add to `pkg/git/external_test.go`:
 
@@ -48,12 +48,12 @@ func TestExternalBackend_ignoreFile(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && go test ./pkg/git/ -run TestExternalBackend_ignoreFile -v`
 Expected: compilation error — `ignoreFile` not defined
 
-- [ ] **Step 3: Add `ignoreFile()` to backend interface**
+- [x] **Step 3: Add `ignoreFile()` to backend interface**
 
 In `pkg/git/service.go`, add to the `backend` interface after `pruneWorktrees() error` (line 46):
 
@@ -61,7 +61,7 @@ In `pkg/git/service.go`, add to the `backend` interface after `pruneWorktrees() 
 	ignoreFile() string // returns VCS-specific ignore filename (.gitignore, .arcignore, .hgignore)
 ```
 
-- [ ] **Step 4: Implement `ignoreFile()` on externalBackend**
+- [x] **Step 4: Implement `ignoreFile()` on externalBackend**
 
 Add to `pkg/git/external.go` after the `pruneWorktrees` method:
 
@@ -81,17 +81,17 @@ func (e *externalBackend) ignoreFile() string {
 }
 ```
 
-- [ ] **Step 5: Run test to verify it passes**
+- [x] **Step 5: Run test to verify it passes**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && go test ./pkg/git/ -run TestExternalBackend_ignoreFile -v`
 Expected: PASS
 
-- [ ] **Step 6: Verify all existing tests still pass**
+- [x] **Step 6: Verify all existing tests still pass**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && go test ./pkg/git/ -v`
 Expected: all PASS
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add pkg/git/service.go pkg/git/external.go pkg/git/external_test.go

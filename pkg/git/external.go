@@ -555,6 +555,20 @@ func (e *externalBackend) pruneWorktrees() error {
 	return nil
 }
 
+// ignoreFile returns the VCS-specific ignore filename based on the configured command.
+// arc-based commands use .arcignore, hg-based use .hgignore, default is .gitignore.
+func (e *externalBackend) ignoreFile() string {
+	base := strings.ToLower(filepath.Base(e.command))
+	switch {
+	case strings.Contains(base, "arc"):
+		return ".arcignore"
+	case strings.Contains(base, "hg"):
+		return ".hgignore"
+	default:
+		return ".gitignore"
+	}
+}
+
 // extractPathFromPorcelain extracts file path from git status --porcelain output.
 // format: "XY path" or "XY original -> renamed"
 func (e *externalBackend) extractPathFromPorcelain(line string) string {

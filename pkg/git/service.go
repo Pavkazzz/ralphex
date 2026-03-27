@@ -44,6 +44,7 @@ type backend interface {
 	addWorktree(path, branch string, createBranch bool) error
 	removeWorktree(path string) error
 	pruneWorktrees() error
+	ignoreFile() string // returns VCS-specific ignore filename (.gitignore, .arcignore, .hgignore)
 }
 
 // DiffStats holds statistics about changes between two commits.

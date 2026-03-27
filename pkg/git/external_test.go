@@ -1024,3 +1024,26 @@ func TestExternalBackend_CustomCommand(t *testing.T) {
 		require.NoError(t, err)
 	})
 }
+
+func TestExternalBackend_ignoreFile(t *testing.T) {
+	tests := []struct {
+		name    string
+		command string
+		want    string
+	}{
+		{"default git", "git", ".gitignore"},
+		{"arc2git script", "/path/to/arc2git.sh", ".arcignore"},
+		{"arc command", "arc", ".arcignore"},
+		{"hg2git script", "/home/user/scripts/hg2git.sh", ".hgignore"},
+		{"hg command", "hg", ".hgignore"},
+		{"custom with arc in path", "/opt/tools/arc2git", ".arcignore"},
+		{"unrelated command", "custom-vcs", ".gitignore"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			eb := &externalBackend{command: tt.command}
+			assert.Equal(t, tt.want, eb.ignoreFile())
+		})
+	}
+}
