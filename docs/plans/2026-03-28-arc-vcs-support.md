@@ -1178,7 +1178,7 @@ git commit -m "docs: add arc VCS support documentation"
 **Files:**
 - Modify: `CLAUDE.md` (add arc support reference)
 
-- [ ] **Step 1: Add arc support reference to CLAUDE.md**
+- [x] **Step 1: Add arc support reference to CLAUDE.md**
 
 Add to the "Key Patterns" section, after the existing vcs_command documentation:
 
@@ -1186,32 +1186,32 @@ Add to the "Key Patterns" section, after the existing vcs_command documentation:
 - Arc VCS support: `scripts/arc2git/arc2git.sh` translation script for Yandex Arc monorepos. Config: `vcs_command = /path/to/arc2git.sh` and `default_branch = trunk`. See `docs/arc-support.md`
 ```
 
-- [ ] **Step 2: Run full test suite**
+- [x] **Step 2: Run full test suite**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && make test`
 Expected: all PASS
 
-- [ ] **Step 3: Run linter**
+- [x] **Step 3: Run linter**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && make lint`
 Expected: no issues
 
-- [ ] **Step 4: Run format check**
+- [x] **Step 4: Run format check**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && make fmt`
 Expected: no changes
 
-- [ ] **Step 5: Cross-compile Windows build check**
+- [x] **Step 5: Cross-compile Windows build check**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && GOOS=windows GOARCH=amd64 go build ./...`
 Expected: builds successfully
 
-- [ ] **Step 6: Run arc2git.sh tests**
+- [x] **Step 6: Run arc2git.sh tests**
 
 Run: `bash scripts/arc2git/arc2git_test.sh`
 Expected: all PASS
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add CLAUDE.md
