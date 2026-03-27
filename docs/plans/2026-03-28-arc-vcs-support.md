@@ -456,7 +456,7 @@ git commit -m "feat: add {{VCS}} template variable and VCS-aware diff instructio
 - Modify: `pkg/config/defaults/prompts/review_second.txt`
 - Modify: `pkg/config/defaults/prompts/finalize.txt`
 
-- [ ] **Step 1: Update review_first.txt**
+- [x] **Step 1: Update review_first.txt**
 
 Replace all hardcoded `git` command references with `{{VCS}}`:
 
@@ -466,7 +466,7 @@ Line 22: `` `git diff `` → `` `{{VCS}} diff ``
 Line 39: `` `git diff {{DEFAULT_BRANCH}}...HEAD` and `git diff --stat `` → `` `{{VCS}} diff {{DEFAULT_BRANCH}}...HEAD` and `{{VCS}} diff --stat ``
 Line 69: `` `git commit `` → `` `{{VCS}} commit ``
 
-- [ ] **Step 2: Update review_second.txt**
+- [x] **Step 2: Update review_second.txt**
 
 Same replacements:
 
@@ -476,7 +476,7 @@ Line 22: `` `git diff `` → `` `{{VCS}} diff ``
 Line 36: `` `git diff {{DEFAULT_BRANCH}}...HEAD` and `git diff --stat `` → `` `{{VCS}} diff {{DEFAULT_BRANCH}}...HEAD` and `{{VCS}} diff --stat ``
 Line 68: `` `git commit `` → `` `{{VCS}} commit ``
 
-- [ ] **Step 3: Update finalize.txt**
+- [x] **Step 3: Update finalize.txt**
 
 Replace git commands and remove `origin` references:
 
@@ -487,17 +487,17 @@ Line 19: `` `git rebase --abort` `` → `` `{{VCS}} rebase --abort` ``
 Line 22: `` `git log origin/{{DEFAULT_BRANCH}}..HEAD --oneline` `` → `` `{{VCS}} log {{DEFAULT_BRANCH}}..HEAD --oneline` ``
 Line 28: `` `git rebase -i origin/{{DEFAULT_BRANCH}}` `` → `` `{{VCS}} rebase -i {{DEFAULT_BRANCH}}` ``
 
-- [ ] **Step 4: Verify prompts render correctly for git (backward compat)**
+- [x] **Step 4: Verify prompts render correctly for git (backward compat)**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && go test ./pkg/processor/ -run "replacePromptVariables|replaceBaseVariables" -v`
 Expected: all PASS — existing tests use default git config, so `{{VCS}}` → `git`
 
-- [ ] **Step 5: Run full test suite**
+- [x] **Step 5: Run full test suite**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && make test`
 Expected: all PASS
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add pkg/config/defaults/prompts/review_first.txt pkg/config/defaults/prompts/review_second.txt pkg/config/defaults/prompts/finalize.txt
