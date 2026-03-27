@@ -17,10 +17,10 @@ pass() { passed=$((passed + 1)); total=$((total + 1)); echo "  PASS: $1"; }
 fail() { failed=$((failed + 1)); total=$((total + 1)); echo "  FAIL: $1"; }
 
 # create temp dir with mock arc
-TMPDIR=$(mktemp -d)
-trap 'rm -rf "$TMPDIR"' EXIT
+TEST_DIR=$(mktemp -d)
+trap 'rm -rf "$TEST_DIR"' EXIT
 
-MOCK_ARC="$TMPDIR/arc"
+MOCK_ARC="$TEST_DIR/arc"
 cat > "$MOCK_ARC" << 'MOCK'
 #!/usr/bin/env bash
 # mock arc — records args and returns predefined responses
@@ -65,8 +65,8 @@ esac
 MOCK
 chmod +x "$MOCK_ARC"
 
-export PATH="$TMPDIR:$PATH"
-export MOCK_LOG="$TMPDIR/arc.log"
+export PATH="$TEST_DIR:$PATH"
+export MOCK_LOG="$TEST_DIR/arc.log"
 
 # ---------------------------------------------------------------------------
 echo "=== rev-parse tests ==="
@@ -196,7 +196,7 @@ echo "=== check-ignore tests ==="
 
 # create .arcignore in temp dir for testing
 ORIG_DIR="$(pwd)"
-cd "$TMPDIR"
+cd "$TEST_DIR"
 echo '\.ralphex/progress/' > .arcignore
 
 if "$ARC2GIT" check-ignore -q -- .ralphex/progress/file.txt 2>/dev/null; then

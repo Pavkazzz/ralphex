@@ -53,6 +53,7 @@ Default prompts use the {{VCS}} template variable, which resolves to "arc" when 
 - No arc pr create integration. PR creation must be done manually or via custom finalize prompt.
 - arc diff --numstat not supported. The script parses raw diff output instead, which may be slower for large diffs.
 - .arcignore pattern matching. The check-ignore translation uses regex matching against .arcignore. Complex glob patterns may not match identically to arc's native ignore behavior.
+- Stalemate detection degraded. The `ls-files` and `hash-object` subcommands are not translated. The `--review-patience` stalemate detection feature relies on these for diff fingerprinting; when unavailable, it falls back gracefully (logs a warning, skips fingerprint comparison) but cannot detect unchanged rounds.
 
 ## Troubleshooting
 

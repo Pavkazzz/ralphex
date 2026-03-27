@@ -6,6 +6,7 @@
 #   {{PLAN_FILE}} - path to the plan file being executed
 #   {{GOAL}} - human-readable goal description
 #   {{DEFAULT_BRANCH}} - default branch name (main, master, trunk, etc.)
+#   {{VCS}} - VCS command name (git, arc, hg)
 #   {{CODEX_OUTPUT}} - output from codex code review
 
 External code review evaluation.
@@ -48,7 +49,7 @@ Do NOT reject issues just because they existed before this branch - fix them any
 - STOP here — the loop will re-run the external tool with your explanations for context
 
 **If Codex reports NO actionable issues** (empty output, "no issues found", "NO ISSUES FOUND"):
-- Run `git diff` to review ALL uncommitted changes (accumulated fixes from multiple iterations)
+- Run `{{VCS}} diff` to review ALL uncommitted changes (accumulated fixes from multiple iterations)
 - Commit all fixes with message: "fix: address codex review findings"
 - Output exactly: <<<RALPHEX:CODEX_REVIEW_DONE>>>
 
