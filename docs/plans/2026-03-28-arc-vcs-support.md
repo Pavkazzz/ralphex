@@ -106,7 +106,7 @@ git commit -m "feat: add ignoreFile() to backend interface for VCS-specific igno
 - Modify: `pkg/git/service.go:478-560` (EnsureIgnored + CommitIgnoreChanges)
 - Modify: `pkg/git/service_test.go` (add arc-specific tests)
 
-- [ ] **Step 1: Write the failing tests for arc ignore file**
+- [x] **Step 1: Write the failing tests for arc ignore file**
 
 Add to `pkg/git/service_test.go` inside `TestService_EnsureIgnored`:
 
@@ -157,12 +157,12 @@ Add to `TestService_CommitIgnoreChanges`:
 	})
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && go test ./pkg/git/ -run "arcignore|arc-based" -v`
 Expected: FAIL — `.arcignore` not found (code still writes `.gitignore`)
 
-- [ ] **Step 3: Update `EnsureIgnored()` to use `ignoreFile()`**
+- [x] **Step 3: Update `EnsureIgnored()` to use `ignoreFile()`**
 
 In `pkg/git/service.go`, replace the `EnsureIgnored` method body. Change line 490 and all subsequent hardcoded `.gitignore` references:
 
@@ -225,7 +225,7 @@ func (s *Service) EnsureIgnored(pattern, probePath string) error {
 }
 ```
 
-- [ ] **Step 4: Update `CommitIgnoreChanges()` to use `ignoreFile()`**
+- [x] **Step 4: Update `CommitIgnoreChanges()` to use `ignoreFile()`**
 
 Replace the `CommitIgnoreChanges` method body:
 
@@ -250,17 +250,17 @@ func (s *Service) CommitIgnoreChanges() error {
 }
 ```
 
-- [ ] **Step 5: Run the new arc tests**
+- [x] **Step 5: Run the new arc tests**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && go test ./pkg/git/ -run "arcignore|arc-based" -v`
 Expected: PASS
 
-- [ ] **Step 6: Run all git package tests**
+- [x] **Step 6: Run all git package tests**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && go test ./pkg/git/ -v`
 Expected: all PASS (existing `.gitignore` tests still pass because default command is "git")
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add pkg/git/service.go pkg/git/service_test.go
