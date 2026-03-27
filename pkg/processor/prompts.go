@@ -10,6 +10,23 @@ import (
 	"github.com/umputun/ralphex/pkg/config"
 )
 
+// getVcsCommand returns the short VCS command name for use in prompts.
+// detected from AppConfig.VcsCommand: arc-based -> "arc", hg-based -> "hg", default -> "git".
+func (r *Runner) getVcsCommand() string {
+	if r.cfg.AppConfig == nil || r.cfg.AppConfig.VcsCommand == "" {
+		return "git"
+	}
+	base := strings.ToLower(filepath.Base(r.cfg.AppConfig.VcsCommand))
+	switch {
+	case strings.Contains(base, "arc"):
+		return "arc"
+	case strings.Contains(base, "hg"):
+		return "hg"
+	default:
+		return "git"
+	}
+}
+
 // agentRefPattern matches {{agent:name}} template syntax
 var agentRefPattern = regexp.MustCompile(`\{\{agent:([a-zA-Z0-9_-]+)\}\}`)
 
@@ -65,7 +82,7 @@ func (r *Runner) getProgressFileRef() string {
 }
 
 // replaceBaseVariables replaces common template variables in prompts.
-// supported: {{PLAN_FILE}}, {{PROGRESS_FILE}}, {{GOAL}}, {{DEFAULT_BRANCH}}, {{PLANS_DIR}}
+// supported: {{PLAN_FILE}}, {{PROGRESS_FILE}}, {{GOAL}}, {{DEFAULT_BRANCH}}, {{PLANS_DIR}}, {{VCS}}
 // this is the core replacement function used by all prompt builders.
 // replaces common template variables shared across all prompt types.
 // does not append trailer instruction — callers are responsible for calling appendCommitTrailerInstruction
@@ -77,6 +94,7 @@ func (r *Runner) replaceBaseVariables(prompt string) string {
 	result = strings.ReplaceAll(result, "{{GOAL}}", r.getGoal())
 	result = strings.ReplaceAll(result, "{{DEFAULT_BRANCH}}", r.getDefaultBranch())
 	result = strings.ReplaceAll(result, "{{PLANS_DIR}}", r.getPlansDir())
+	result = strings.ReplaceAll(result, "{{VCS}}", r.getVcsCommand())
 	return result
 }
 
@@ -86,19 +104,20 @@ func (r *Runner) appendCommitTrailerInstruction(prompt string) string {
 	if r.cfg.AppConfig == nil || r.cfg.AppConfig.CommitTrailer == "" {
 		return prompt
 	}
-	return prompt + "\n\nWhen making git commits, add the following trailer" +
+	return prompt + "\n\nWhen making " + r.getVcsCommand() + " commits, add the following trailer" +
 		" after a blank line at the end of the commit message:\n" +
 		r.cfg.AppConfig.CommitTrailer
 }
 
-// getDiffInstruction returns the appropriate git diff command based on iteration.
+// getDiffInstruction returns the appropriate VCS diff command based on iteration.
 // first iteration: compares default branch to HEAD (all changes in feature branch)
 // subsequent iterations: shows uncommitted changes only (fixes from previous iteration)
 func (r *Runner) getDiffInstruction(isFirstIteration bool) string {
+	vcs := r.getVcsCommand()
 	if isFirstIteration {
-		return fmt.Sprintf("git diff %s...HEAD", r.getDefaultBranch())
+		return fmt.Sprintf("%s diff %s...HEAD", vcs, r.getDefaultBranch())
 	}
-	return "git diff"
+	return vcs + " diff"
 }
 
 // buildPreviousContext returns the PREVIOUS REVIEW CONTEXT block for external review prompts.

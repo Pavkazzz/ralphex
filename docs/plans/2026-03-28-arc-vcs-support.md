@@ -275,7 +275,7 @@ git commit -m "feat: use ignoreFile() for VCS-specific ignore file in EnsureIgno
 - Modify: `pkg/processor/prompts.go:67-102` (replaceBaseVariables, getDiffInstruction, appendCommitTrailerInstruction)
 - Modify: `pkg/processor/prompts_test.go` (add tests)
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Add to `pkg/processor/prompts_test.go`:
 
@@ -363,12 +363,12 @@ func TestRunner_appendCommitTrailerInstruction_vcsAware(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && go test ./pkg/processor/ -run "getVcsCommand|_VCS|vcsAware" -v`
 Expected: compilation error — `getVcsCommand` not defined
 
-- [ ] **Step 3: Implement `getVcsCommand()` helper**
+- [x] **Step 3: Implement `getVcsCommand()` helper**
 
 Add to `pkg/processor/prompts.go` after `getPlansDir()` (after line 210):
 
@@ -393,7 +393,7 @@ func (r *Runner) getVcsCommand() string {
 
 Add `"path/filepath"` to imports if not already present.
 
-- [ ] **Step 4: Add `{{VCS}}` to `replaceBaseVariables()`**
+- [x] **Step 4: Add `{{VCS}}` to `replaceBaseVariables()`**
 
 In `pkg/processor/prompts.go`, add after the `{{PLANS_DIR}}` replacement (line 79):
 
@@ -406,7 +406,7 @@ Update the comment on line 68 to include `{{VCS}}`:
 // supported: {{PLAN_FILE}}, {{PROGRESS_FILE}}, {{GOAL}}, {{DEFAULT_BRANCH}}, {{PLANS_DIR}}, {{VCS}}
 ```
 
-- [ ] **Step 5: Update `getDiffInstruction()` to use VCS command**
+- [x] **Step 5: Update `getDiffInstruction()` to use VCS command**
 
 Replace `getDiffInstruction()` (lines 97-102):
 
@@ -420,7 +420,7 @@ func (r *Runner) getDiffInstruction(isFirstIteration bool) string {
 }
 ```
 
-- [ ] **Step 6: Update `appendCommitTrailerInstruction()` to use VCS command**
+- [x] **Step 6: Update `appendCommitTrailerInstruction()` to use VCS command**
 
 Replace the hardcoded "git" in `appendCommitTrailerInstruction()` (line 89):
 
@@ -430,17 +430,17 @@ Replace the hardcoded "git" in `appendCommitTrailerInstruction()` (line 89):
 		r.cfg.AppConfig.CommitTrailer
 ```
 
-- [ ] **Step 7: Run the new tests**
+- [x] **Step 7: Run the new tests**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && go test ./pkg/processor/ -run "getVcsCommand|_VCS|vcsAware" -v`
 Expected: PASS
 
-- [ ] **Step 8: Run all processor tests**
+- [x] **Step 8: Run all processor tests**
 
 Run: `cd /home/p-mosein/ExtraSource/ralphex && go test ./pkg/processor/ -v`
 Expected: all PASS (existing tests use default git config, so `{{VCS}}` → `git`)
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add pkg/processor/prompts.go pkg/processor/prompts_test.go

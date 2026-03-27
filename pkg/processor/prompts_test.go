@@ -1145,3 +1145,85 @@ func TestRunner_replaceBaseVariables_CommitTrailer(t *testing.T) {
 		assert.Contains(t, result, "Co-authored-by: test <test@test.com>")
 	})
 }
+
+func TestRunner_getVcsCommand(t *testing.T) {
+	tests := []struct {
+		name       string
+		vcsCommand string
+		want       string
+	}{
+		{"default empty", "", "git"},
+		{"explicit git", "git", "git"},
+		{"arc2git script", "/path/to/arc2git.sh", "arc"},
+		{"arc command", "arc", "arc"},
+		{"hg2git script", "/home/user/scripts/hg2git.sh", "hg"},
+		{"hg command", "hg", "hg"},
+		{"unrelated", "custom-vcs", "git"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := &Runner{cfg: Config{AppConfig: &config.Config{VcsCommand: tt.vcsCommand}}}
+			assert.Equal(t, tt.want, r.getVcsCommand())
+		})
+	}
+}
+
+func TestRunner_replaceBaseVariables_VCS(t *testing.T) {
+	t.Run("replaces VCS with arc for arc2git command", func(t *testing.T) {
+		r := &Runner{cfg: Config{
+			DefaultBranch: "trunk",
+			AppConfig:     &config.Config{VcsCommand: "/path/to/arc2git.sh"},
+		}}
+		result := r.replaceBaseVariables("run {{VCS}} diff {{DEFAULT_BRANCH}}...HEAD")
+		assert.Equal(t, "run arc diff trunk...HEAD", result)
+	})
+
+	t.Run("replaces VCS with git by default", func(t *testing.T) {
+		r := &Runner{cfg: Config{
+			DefaultBranch: "main",
+			AppConfig:     &config.Config{},
+		}}
+		result := r.replaceBaseVariables("run {{VCS}} diff {{DEFAULT_BRANCH}}...HEAD")
+		assert.Equal(t, "run git diff main...HEAD", result)
+	})
+
+	t.Run("nil AppConfig defaults to git", func(t *testing.T) {
+		r := &Runner{cfg: Config{DefaultBranch: "main"}}
+		result := r.replaceBaseVariables("{{VCS}} status")
+		assert.Equal(t, "git status", result)
+	})
+}
+
+func TestRunner_getDiffInstruction_vcsAware(t *testing.T) {
+	t.Run("uses arc for arc backend", func(t *testing.T) {
+		r := &Runner{cfg: Config{
+			DefaultBranch: "trunk",
+			AppConfig:     &config.Config{VcsCommand: "arc2git.sh"},
+		}}
+		result := r.getDiffInstruction(true)
+		assert.Equal(t, "arc diff trunk...HEAD", result)
+	})
+
+	t.Run("uses arc for subsequent iteration", func(t *testing.T) {
+		r := &Runner{cfg: Config{
+			AppConfig: &config.Config{VcsCommand: "arc2git.sh"},
+		}}
+		result := r.getDiffInstruction(false)
+		assert.Equal(t, "arc diff", result)
+	})
+}
+
+func TestRunner_appendCommitTrailerInstruction_vcsAware(t *testing.T) {
+	t.Run("uses arc in trailer instruction", func(t *testing.T) {
+		r := &Runner{cfg: Config{
+			AppConfig: &config.Config{
+				VcsCommand:    "arc2git.sh",
+				CommitTrailer: "Co-authored-by: ralphex",
+			},
+		}}
+		result := r.appendCommitTrailerInstruction("prompt")
+		assert.Contains(t, result, "When making arc commits")
+		assert.NotContains(t, result, "git commits")
+	})
+}
