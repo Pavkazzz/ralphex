@@ -511,7 +511,7 @@ git commit -m "feat: replace hardcoded git with {{VCS}} in default prompt files"
 **Files:**
 - Create: `scripts/arc2git/arc2git.sh`
 
-- [ ] **Step 1: Create the translation script**
+- [x] **Step 1: Create the translation script**
 
 Create `scripts/arc2git/arc2git.sh`:
 
@@ -781,16 +781,16 @@ worktree)
 esac
 ```
 
-- [ ] **Step 2: Make executable**
+- [x] **Step 2: Make executable**
 
 Run: `chmod +x scripts/arc2git/arc2git.sh`
 
-- [ ] **Step 3: Verify script syntax**
+- [x] **Step 3: Verify script syntax**
 
 Run: `bash -n scripts/arc2git/arc2git.sh && echo "syntax ok"`
 Expected: "syntax ok"
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add scripts/arc2git/arc2git.sh
