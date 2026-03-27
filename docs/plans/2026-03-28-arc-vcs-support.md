@@ -1088,7 +1088,7 @@ git commit -m "test: add arc2git.sh test suite with mock arc binary"
 **Files:**
 - Create: `docs/arc-support.md`
 
-- [ ] **Step 1: Create arc support documentation**
+- [x] **Step 1: Create arc support documentation**
 
 Create `docs/arc-support.md`:
 
@@ -1164,7 +1164,7 @@ Set default_branch = trunk in config. Arc has no origin/HEAD reference, so auto-
 Remove use_worktree = true from config or don't use --worktree flag. Use arc mount with shared object-store for parallel work instead.
 ```
 
-- [ ] **Step 2: Commit**
+- [x] **Step 2: Commit**
 
 ```bash
 git add docs/arc-support.md
