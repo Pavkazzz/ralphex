@@ -44,6 +44,7 @@ type backend interface {
 	addWorktree(path, branch string, createBranch bool) error
 	removeWorktree(path string) error
 	pruneWorktrees() error
+	ignoreFile() string // returns VCS-specific ignore filename (.gitignore, .arcignore, .hgignore)
 }
 
 // DiffStats holds statistics about changes between two commits.
@@ -471,10 +472,10 @@ func (s *Service) DiffStats(baseBranch string) (DiffStats, error) {
 	return s.repo.diffStats(baseBranch)
 }
 
-// EnsureIgnored ensures a pattern is in .gitignore.
+// EnsureIgnored ensures a pattern is in the VCS ignore file (.gitignore, .arcignore, .hgignore).
 // uses probePath to check if pattern is already ignored before adding.
 // if pattern is already ignored, does nothing.
-// if pattern is not ignored, appends it to .gitignore with comment.
+// if pattern is not ignored, appends it to the ignore file with comment.
 func (s *Service) EnsureIgnored(pattern, probePath string) error {
 	// check if already ignored - if check fails, proceed to add pattern anyway
 	ignored, err := s.repo.isIgnored(probePath)
@@ -482,15 +483,17 @@ func (s *Service) EnsureIgnored(pattern, probePath string) error {
 		return nil // already ignored
 	}
 	if err != nil {
-		s.log.Printf("warning: checking gitignore: %v, adding pattern anyway\n", err)
+		s.log.Printf("warning: checking ignore status: %v, adding pattern anyway\n", err)
 	}
 
-	// check if ralphex comment already exists in .gitignore (matches both current "# ralphex"
+	ignoreFileName := s.repo.ignoreFile()
+
+	// check if ralphex comment already exists in ignore file (matches both current "# ralphex"
 	// and legacy "# ralphex progress logs" from older versions for backward compatibility)
-	gitignorePath := filepath.Join(s.repo.root(), ".gitignore")
+	ignorePath := filepath.Join(s.repo.root(), ignoreFileName)
 	hasComment := false
 	endsWithNewline := true // assume true for new files (O_CREATE)
-	if existing, readErr := os.ReadFile(gitignorePath); readErr == nil { //nolint:gosec // .gitignore is world-readable
+	if existing, readErr := os.ReadFile(ignorePath); readErr == nil { //nolint:gosec // ignore file is world-readable
 		for line := range strings.SplitSeq(string(existing), "\n") {
 			trimmed := strings.TrimSpace(line)
 			if trimmed == "# ralphex" || trimmed == "# ralphex progress logs" {
@@ -501,10 +504,10 @@ func (s *Service) EnsureIgnored(pattern, probePath string) error {
 		endsWithNewline = len(existing) == 0 || existing[len(existing)-1] == '\n'
 	}
 
-	// write to .gitignore at repo root
-	f, err := os.OpenFile(gitignorePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644) //nolint:gosec // .gitignore needs world-readable
+	// write to ignore file at repo root
+	f, err := os.OpenFile(ignorePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644) //nolint:gosec // ignore file needs world-readable
 	if err != nil {
-		return fmt.Errorf("open .gitignore: %w", err)
+		return fmt.Errorf("open %s: %w", ignoreFileName, err)
 	}
 
 	var writeErr error
@@ -519,14 +522,14 @@ func (s *Service) EnsureIgnored(pattern, probePath string) error {
 	}
 	if writeErr != nil {
 		_ = f.Close() // close on write error, ignore close error since write already failed
-		return fmt.Errorf("write .gitignore: %w", writeErr)
+		return fmt.Errorf("write %s: %w", ignoreFileName, writeErr)
 	}
 
 	if err := f.Close(); err != nil {
-		return fmt.Errorf("close .gitignore: %w", err)
+		return fmt.Errorf("close %s: %w", ignoreFileName, err)
 	}
 
-	s.log.Printf("added %s to .gitignore\n", pattern)
+	s.log.Printf("added %s to %s\n", pattern, ignoreFileName)
 	return nil
 }
 
@@ -539,24 +542,25 @@ func (s *Service) FileHasChanges(path string) (bool, error) {
 	return changed, nil
 }
 
-// CommitIgnoreChanges stages and commits .gitignore if it has uncommitted changes.
-// no-op if .gitignore is clean. used to prevent dirty state from blocking branch/worktree creation
-// after EnsureIgnored has modified .gitignore.
+// CommitIgnoreChanges stages and commits the VCS ignore file if it has uncommitted changes.
+// no-op if the ignore file is clean. used to prevent dirty state from blocking branch/worktree creation
+// after EnsureIgnored has modified the ignore file.
 func (s *Service) CommitIgnoreChanges() error {
-	changed, err := s.repo.fileHasChanges(".gitignore")
+	ignoreFileName := s.repo.ignoreFile()
+	changed, err := s.repo.fileHasChanges(ignoreFileName)
 	if err != nil {
-		return fmt.Errorf("check .gitignore status: %w", err)
+		return fmt.Errorf("check %s status: %w", ignoreFileName, err)
 	}
 	if !changed {
 		return nil
 	}
-	if err := s.repo.add(".gitignore"); err != nil {
-		return fmt.Errorf("stage .gitignore: %w", err)
+	if err := s.repo.add(ignoreFileName); err != nil {
+		return fmt.Errorf("stage %s: %w", ignoreFileName, err)
 	}
-	if err := s.repo.commitFiles(s.appendTrailer("add ralphex entries to .gitignore"), ".gitignore"); err != nil {
-		return fmt.Errorf("commit .gitignore: %w", err)
+	if err := s.repo.commitFiles(s.appendTrailer(fmt.Sprintf("add ralphex entries to %s", ignoreFileName)), ignoreFileName); err != nil {
+		return fmt.Errorf("commit %s: %w", ignoreFileName, err)
 	}
-	s.log.Printf("committed .gitignore changes\n")
+	s.log.Printf("committed %s changes\n", ignoreFileName)
 	return nil
 }
 

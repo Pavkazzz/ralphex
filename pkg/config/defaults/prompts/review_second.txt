@@ -7,6 +7,7 @@
 #   {{PROGRESS_FILE}} - path to the progress log (task execution + previous reviews)
 #   {{GOAL}} - human-readable goal description
 #   {{DEFAULT_BRANCH}} - default branch name (main, master, trunk, etc.)
+#   {{VCS}} - VCS command name (git, arc, hg)
 #   {{agent:<name>}} - expands to Task tool instructions for the named agent
 #
 # agents are defined in ~/.config/ralphex/agents/ (user) or pkg/config/defaults/agents/ (builtin)
@@ -18,8 +19,8 @@ Progress log: {{PROGRESS_FILE}} (contains task execution and previous review ite
 ## Step 1: Get Branch Context
 
 Run both commands to understand what was done:
-- `git log {{DEFAULT_BRANCH}}..HEAD --oneline` - see commit history (what was implemented)
-- `git diff {{DEFAULT_BRANCH}}...HEAD` - see actual code changes
+- `{{VCS}} log {{DEFAULT_BRANCH}}..HEAD --oneline` - see commit history (what was implemented)
+- `{{VCS}} diff {{DEFAULT_BRANCH}}...HEAD` - see actual code changes
 
 ## Step 2: Launch Review Agents IN PARALLEL
 
@@ -33,7 +34,7 @@ Agents to launch:
 {{agent:implementation}}
 
 Each agent prompt should be short — do NOT paste the diff into it. Instead, instruct each agent to:
-1. Run `git diff {{DEFAULT_BRANCH}}...HEAD` and `git diff --stat {{DEFAULT_BRANCH}}...HEAD` to get the changes
+1. Run `{{VCS}} diff {{DEFAULT_BRANCH}}...HEAD` and `{{VCS}} diff --stat {{DEFAULT_BRANCH}}...HEAD` to get the changes
 2. Read the actual source files to review code in full context
 3. Report problems only - no positive observations
 
@@ -65,7 +66,7 @@ Path A - NO issues found in this iteration:
 Path B - Issues found AND fixed:
 1. Fix verified critical/major issues only
 2. Run tests and linter - ALL tests must pass, ALL linter issues resolved
-3. Commit fixes: `git commit -m "fix: address code review findings"`
+3. Commit fixes: `{{VCS}} commit -m "fix: address code review findings"`
 4. STOP HERE. Do NOT output any signal. Do NOT output REVIEW_DONE.
    The external loop will run another review iteration to verify your fixes.
    Your fixes might have introduced new issues - another iteration must check.

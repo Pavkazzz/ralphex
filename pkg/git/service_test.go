@@ -3,6 +3,7 @@ package git
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -777,6 +778,28 @@ func TestService_EnsureIgnored(t *testing.T) {
 		}
 		assert.Contains(t, string(content), ".ralphex/worktrees/")
 	})
+
+	t.Run("uses .arcignore for arc-based vcs command", func(t *testing.T) {
+		dir := setupExternalTestRepo(t)
+		svc, err := NewService(dir, noopServiceLogger())
+		require.NoError(t, err)
+		// override the backend command to simulate arc
+		svc.repo.(*externalBackend).command = "arc2git.sh"
+
+		err = svc.EnsureIgnored(".ralphex/progress/", ".ralphex/progress/progress-test.txt")
+		require.NoError(t, err)
+
+		arcignorePath := filepath.Join(dir, ".arcignore")
+		content, err := os.ReadFile(arcignorePath)
+		require.NoError(t, err)
+		assert.Contains(t, string(content), ".ralphex/progress/")
+		assert.Contains(t, string(content), "# ralphex")
+
+		// verify .gitignore was NOT created
+		gitignorePath := filepath.Join(dir, ".gitignore")
+		_, err = os.ReadFile(gitignorePath)
+		assert.True(t, os.IsNotExist(err), "should not create .gitignore for arc backend")
+	})
 }
 
 func TestService_GetDefaultBranch(t *testing.T) {
@@ -1135,7 +1158,7 @@ func TestService_CreateWorktreeForPlan(t *testing.T) {
 		secondPath := filepath.Join(dir, ".ralphex", "worktrees", "branch-conflict-2")
 		err = svc.repo.addWorktree(secondPath, "branch-conflict", false)
 		require.Error(t, err)
-		assert.Contains(t, err.Error(), "already used by worktree")
+		assert.Contains(t, err.Error(), "already checked out")
 	})
 
 	t.Run("strips date prefix from branch name", func(t *testing.T) {
@@ -1341,6 +1364,35 @@ func TestService_CommitIgnoreChanges(t *testing.T) {
 		changed, err := svc.repo.fileHasChanges("other.txt")
 		require.NoError(t, err)
 		assert.True(t, changed, "other.txt should still be staged/dirty, not committed")
+	})
+
+	t.Run("commits .arcignore for arc-based vcs command", func(t *testing.T) {
+		dir := setupExternalTestRepo(t)
+		log := &mockLogger{}
+		svc, err := NewService(dir, log)
+		require.NoError(t, err)
+
+		// create a symlink arc2git.sh -> git so git operations still work
+		// while ignoreFile() detects "arc" in the command name
+		gitPath, lookErr := exec.LookPath("git")
+		require.NoError(t, lookErr)
+		arcLink := filepath.Join(t.TempDir(), "arc2git.sh")
+		require.NoError(t, os.Symlink(gitPath, arcLink))
+		svc.repo.(*externalBackend).command = arcLink
+
+		err = svc.EnsureIgnored(".ralphex/progress/", ".ralphex/progress/progress-test.txt")
+		require.NoError(t, err)
+
+		changed, err := svc.repo.fileHasChanges(".arcignore")
+		require.NoError(t, err)
+		assert.True(t, changed, ".arcignore should be dirty")
+
+		err = svc.CommitIgnoreChanges()
+		require.NoError(t, err)
+
+		changed, err = svc.repo.fileHasChanges(".arcignore")
+		require.NoError(t, err)
+		assert.False(t, changed, ".arcignore should be clean after commit")
 	})
 }
 

@@ -10,6 +10,23 @@ import (
 	"github.com/umputun/ralphex/pkg/config"
 )
 
+// getVcsCommand returns the short VCS command name for use in prompts.
+// detected from AppConfig.VcsCommand: arc-based -> "arc", hg-based -> "hg", default -> "git".
+func (r *Runner) getVcsCommand() string {
+	if r.cfg.AppConfig == nil || r.cfg.AppConfig.VcsCommand == "" {
+		return "git"
+	}
+	base := strings.ToLower(filepath.Base(r.cfg.AppConfig.VcsCommand))
+	switch {
+	case strings.Contains(base, "arc"):
+		return "arc"
+	case strings.Contains(base, "hg"):
+		return "hg"
+	default:
+		return "git"
+	}
+}
+
 // agentRefPattern matches {{agent:name}} template syntax
 var agentRefPattern = regexp.MustCompile(`\{\{agent:([a-zA-Z0-9_-]+)\}\}`)
 
@@ -65,7 +82,7 @@ func (r *Runner) getProgressFileRef() string {
 }
 
 // replaceBaseVariables replaces common template variables in prompts.
-// supported: {{PLAN_FILE}}, {{PROGRESS_FILE}}, {{GOAL}}, {{DEFAULT_BRANCH}}, {{PLANS_DIR}}
+// supported: {{PLAN_FILE}}, {{PROGRESS_FILE}}, {{GOAL}}, {{DEFAULT_BRANCH}}, {{UPSTREAM_REF}}, {{PLANS_DIR}}, {{VCS}}
 // this is the core replacement function used by all prompt builders.
 // replaces common template variables shared across all prompt types.
 // does not append trailer instruction — callers are responsible for calling appendCommitTrailerInstruction
@@ -76,7 +93,9 @@ func (r *Runner) replaceBaseVariables(prompt string) string {
 	result = strings.ReplaceAll(result, "{{PROGRESS_FILE}}", r.getProgressFileRef())
 	result = strings.ReplaceAll(result, "{{GOAL}}", r.getGoal())
 	result = strings.ReplaceAll(result, "{{DEFAULT_BRANCH}}", r.getDefaultBranch())
+	result = strings.ReplaceAll(result, "{{UPSTREAM_REF}}", r.getUpstreamRef())
 	result = strings.ReplaceAll(result, "{{PLANS_DIR}}", r.getPlansDir())
+	result = strings.ReplaceAll(result, "{{VCS}}", r.getVcsCommand())
 	return result
 }
 
@@ -86,19 +105,20 @@ func (r *Runner) appendCommitTrailerInstruction(prompt string) string {
 	if r.cfg.AppConfig == nil || r.cfg.AppConfig.CommitTrailer == "" {
 		return prompt
 	}
-	return prompt + "\n\nWhen making git commits, add the following trailer" +
+	return prompt + "\n\nWhen making " + r.getVcsCommand() + " commits, add the following trailer" +
 		" after a blank line at the end of the commit message:\n" +
 		r.cfg.AppConfig.CommitTrailer
 }
 
-// getDiffInstruction returns the appropriate git diff command based on iteration.
+// getDiffInstruction returns the appropriate VCS diff command based on iteration.
 // first iteration: compares default branch to HEAD (all changes in feature branch)
 // subsequent iterations: shows uncommitted changes only (fixes from previous iteration)
 func (r *Runner) getDiffInstruction(isFirstIteration bool) string {
+	vcs := r.getVcsCommand()
 	if isFirstIteration {
-		return fmt.Sprintf("git diff %s...HEAD", r.getDefaultBranch())
+		return fmt.Sprintf("%s diff %s...HEAD", vcs, r.getDefaultBranch())
 	}
-	return "git diff"
+	return vcs + " diff"
 }
 
 // buildPreviousContext returns the PREVIOUS REVIEW CONTEXT block for external review prompts.
@@ -118,7 +138,7 @@ If Claude's arguments are invalid, explain why the issues still exist.`, claudeR
 }
 
 // replaceVariablesWithIteration replaces all template variables including iteration-aware ones.
-// supported: {{PLAN_FILE}}, {{PROGRESS_FILE}}, {{GOAL}}, {{DEFAULT_BRANCH}}, {{PLANS_DIR}},
+// supported: {{PLAN_FILE}}, {{PROGRESS_FILE}}, {{GOAL}}, {{DEFAULT_BRANCH}}, {{UPSTREAM_REF}}, {{PLANS_DIR}}, {{VCS}},
 // {{DIFF_INSTRUCTION}}, {{PREVIOUS_REVIEW_CONTEXT}}, {{agent:name}}
 // this variant is used when iteration context is needed (e.g., external review prompts).
 func (r *Runner) replaceVariablesWithIteration(prompt string, isFirstIteration bool, claudeResponse string) string {
@@ -185,7 +205,7 @@ func (r *Runner) expandAgentReferences(prompt string) string {
 }
 
 // replacePromptVariables replaces all template variables including agent references.
-// supported: {{PLAN_FILE}}, {{PROGRESS_FILE}}, {{GOAL}}, {{DEFAULT_BRANCH}}, {{PLANS_DIR}}, {{agent:name}}
+// supported: {{PLAN_FILE}}, {{PROGRESS_FILE}}, {{GOAL}}, {{DEFAULT_BRANCH}}, {{UPSTREAM_REF}}, {{PLANS_DIR}}, {{VCS}}, {{agent:name}}
 // note: {{CODEX_OUTPUT}} and {{PLAN_DESCRIPTION}} are handled by specific build functions.
 func (r *Runner) replacePromptVariables(prompt string) string {
 	result := r.replaceBaseVariables(prompt)
@@ -199,6 +219,19 @@ func (r *Runner) getDefaultBranch() string {
 		return "master"
 	}
 	return r.cfg.DefaultBranch
+}
+
+// getUpstreamRef returns the upstream reference for the default branch.
+// for git: "origin/<default_branch>" (unless already prefixed), for arc/hg: just "<default_branch>".
+func (r *Runner) getUpstreamRef() string {
+	db := r.getDefaultBranch()
+	if r.getVcsCommand() != "git" {
+		return db
+	}
+	if strings.HasPrefix(db, "origin/") {
+		return db
+	}
+	return "origin/" + db
 }
 
 // getPlansDir returns the plans directory or "docs/plans" as fallback.

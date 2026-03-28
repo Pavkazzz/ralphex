@@ -7,6 +7,7 @@
 #   {{PROGRESS_FILE}} - path to the progress log (task execution + previous reviews)
 #   {{GOAL}} - human-readable goal description
 #   {{DEFAULT_BRANCH}} - default branch name (main, master, trunk, etc.)
+#   {{VCS}} - VCS command name (git, arc, hg)
 #   {{agent:<name>}} - expands to Task tool instructions for the named agent
 #
 # agents are defined in ~/.config/ralphex/agents/ (user) or pkg/config/defaults/agents/ (builtin)
@@ -18,8 +19,8 @@ Progress log: {{PROGRESS_FILE}} (contains task execution and previous review ite
 ## Step 1: Get Branch Context
 
 Run both commands to understand what was done:
-- `git log {{DEFAULT_BRANCH}}..HEAD --oneline` - see commit history (what was implemented)
-- `git diff {{DEFAULT_BRANCH}}...HEAD` - see actual code changes
+- `{{VCS}} log {{DEFAULT_BRANCH}}..HEAD --oneline` - see commit history (what was implemented)
+- `{{VCS}} diff {{DEFAULT_BRANCH}}...HEAD` - see actual code changes
 
 ## Step 2: Launch ALL 5 Review Agents IN PARALLEL
 
@@ -36,7 +37,7 @@ Agents to launch:
 {{agent:documentation}}
 
 Each agent prompt should be short — do NOT paste the diff into it. Instead, instruct each agent to:
-1. Run `git diff {{DEFAULT_BRANCH}}...HEAD` and `git diff --stat {{DEFAULT_BRANCH}}...HEAD` to get the changes
+1. Run `{{VCS}} diff {{DEFAULT_BRANCH}}...HEAD` and `{{VCS}} diff --stat {{DEFAULT_BRANCH}}...HEAD` to get the changes
 2. Read the actual source files to review code in full context
 3. Report problems only - no positive observations
 
@@ -66,7 +67,7 @@ Do NOT reject issues just because they existed before this branch - fix them any
 ### 3.3 Fix All Confirmed Issues
 1. Fix all CONFIRMED issues (all types: bugs, tests, smells, docs, etc.)
 2. Run tests and linter to verify fixes - ALL tests must pass, ALL linter issues resolved
-3. Commit fixes: `git commit -m "fix: address code review findings"`
+3. Commit fixes: `{{VCS}} commit -m "fix: address code review findings"`
 
 ## Step 4: Signal Completion
 
