@@ -13,7 +13,7 @@ Rebase your commits onto the latest {{DEFAULT_BRANCH}} and organize them for mer
 
 Steps:
 
-1. Fetch latest changes: `{{VCS}} fetch origin`
+1. Fetch latest changes: `{{VCS}} fetch`
 
 2. Rebase onto {{DEFAULT_BRANCH}}:
    - Run: `{{VCS}} rebase {{UPSTREAM_REF}}`
